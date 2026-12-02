@@ -21,6 +21,11 @@
       return;
     }
 
+    if (href.indexOf('https://wa.me/') === 0 || href.indexOf('https://api.whatsapp.com/') === 0) {
+      track('contact_click', { method: 'whatsapp', page_path: path });
+      return;
+    }
+
     if (href.indexOf('/assets/catalog/') !== -1) {
       track('catalogue_download', { page_path: path });
       return;

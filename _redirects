@@ -11,3 +11,17 @@
 /single-products/self-tapping-screws/hex-head-tapping-screw.html /single-products/self-tapping-screws/hex-flange-self-tapping-screw   301
 /single-products/rivets/high-strength-blind-rivet-hk-lok      /single-products/rivets/u-bolt-blind-rivet   301
 /single-products/rivets/high-strength-blind-rivet-hk-lok.html /single-products/rivets/u-bolt-blind-rivet   301
+/src/contact-us                                                     /contact-us                                                    301
+/src/about-us                                                       /about-us                                                      301
+/src/categories/*                                                   /categories/:splat                                             301
+/src/*                                                              /:splat                                                        301
+/home                                                               /                                                              301
+/home.html                                                          /                                                              301
+/categories/categories/anchors.html                                 /categories/anchors                                            301
+/categories/categories/*                                            /categories/:splat                                             301
+/single-products/self-drilling-screws/hex-head-screw                /single-products/self-drilling-screws/hex-head-self-drilling-screw   301
+/single-products/self-drilling-screws/pan-head-screw                /single-products/self-drilling-screws/pan-head-self-drilling-screw   301
+/single-products/rivets/bulb-tite-rivet                             /single-products/rivets/bulb-tite-blind-rivet                  301
+/single-products/bolt-nuts/hexagonal-head-bolt                      /single-products/screws/hex-flange-bolt                        301
+/single-products/capacitor/capacitor-discharge                      /single-products/weld-studs/weld-stud                          301
+/single-products/rivet-nut                                          /categories/rivet-nuts                                         301

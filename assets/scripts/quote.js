@@ -12,7 +12,7 @@
     ['Other metals', ['Brass', 'Aluminium', 'Titanium Grade 2', 'Titanium Grade 5']],
     ['Plastic', ['Nylon 6/6']]
   ];
-  var STANDARDS = ['DIN', 'ISO', 'NF', 'ASME', 'ASTM', 'BSF', 'BSW', 'IS', 'Other / Not sure'];
+  var STANDARDS = ['DIN', 'ISO', 'NFE', 'ASME', 'ASTM', 'BSF', 'BSW', 'IS', 'Other / Not sure'];
   // AFNOR washers (NF E 25-511 contact, 25-513 / 25-514 flat): sized by inner Ø, outer Ø and thickness; the series follows from those
   var NFE_RE = /nf\s*e?\s*25[\s.-]?5(11|13|14)|contact\s*(lock\s*)?washer|afnor\s*(flat\s*)?washer/i;
   var NFE_MATERIALS = ['SS 304 (A2)', 'SS 316 (A4)', 'Other'];
@@ -163,7 +163,7 @@ position:fixed;inset:0;z-index:10000;display:none;align-items:flex-start;justify
 .qf-label{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--text)}
 .qf-req{color:var(--orange-d);font-weight:700}
 .qf-opt{margin-left:auto;font-size:12px;font-weight:500;color:var(--muted)}
-.qf-help{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.qf-help{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}.qf-privacy{margin:14px 0 0}.qf-privacy a{color:var(--navy);text-decoration:underline}
 .qf-err{display:none;margin:6px 0 0;font-size:12.5px;line-height:1.4;font-weight:500;color:var(--err)}
 .qf-field.has-error .qf-input,.qf-field.has-error .qdd-btn,.qf-field.has-error .qf-drop{border-color:var(--err)}
 .qf-field.has-error .qf-input:focus,.qf-field.has-error .qdd-btn:focus{box-shadow:0 0 0 3px rgba(217,45,32,.15)}
@@ -695,6 +695,7 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
             '<ul id="q-file-list" class="qf-files"></ul>', { cls: 'qf-span2', optional: true }) +
         '</div>' +
         '<div style="position:absolute;left:-9999px;" aria-hidden="true"><label>Website<input id="q-website" tabindex="-1" autocomplete="off"></label></div>' +
+        '<p class="qf-help qf-privacy">We use these details only to send your quote and handle your inquiries. <a href="/our-policy#privacy" target="_blank" rel="noopener">Privacy notice</a></p>' +
         alertBox('q-send-error') +
       '</form>';
     var foot = '<div class="qf-foot"><button type="button" id="q-back" class="qf-btn qf-btn-ghost">' + icon(IC.left, 18) + 'Back</button>' +
@@ -1147,7 +1148,8 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
     var title = $('product-title');
     if (!title) return;
     var cta = document.querySelector('main a[href*="contact-us"] button, section a[href*="contact-us"] button');
-    if (!cta || document.querySelector('[data-quote-add]')) return;
+    // per-row quote buttons (e.g. a size table) carry data-quote-row and must not suppress the main button
+    if (!cta || document.querySelector('[data-quote-add]:not([data-quote-row])')) return;
     var anchor = cta.closest('a');
     var btn = document.createElement('button');
     btn.type = 'button';
