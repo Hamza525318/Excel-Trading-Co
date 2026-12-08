@@ -27,12 +27,14 @@
   // z-index than the cookie bar, so the bar would otherwise cover them while visible.
   // Push them up out of the way for as long as the bar is shown, then restore them.
   function findFabStack() {
-    var waLink = document.querySelector('a[href^="https://wa.me/"]');
-    if (!waLink) return null;
-    var el = waLink.parentElement;
-    while (el && el !== document.body) {
-      if (getComputedStyle(el).position === 'fixed') return el;
-      el = el.parentElement;
+    // Several wa.me links exist (footer social icons too), so pick the one inside a fixed container.
+    var waLinks = document.querySelectorAll('a[href^="https://wa.me/"]');
+    for (var i = 0; i < waLinks.length; i++) {
+      var el = waLinks[i].parentElement;
+      while (el && el !== document.body) {
+        if (getComputedStyle(el).position === 'fixed') return el;
+        el = el.parentElement;
+      }
     }
     return null;
   }
