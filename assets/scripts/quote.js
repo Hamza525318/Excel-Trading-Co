@@ -35,6 +35,15 @@
   var SPLIT_RE = /split\s*(blind\s*)?rivet\s*nut|four[\s-]*(prong|leg)(ged|ed)?\s*rivet\s*nut/i;
   var SPLIT_DIAS = ['M6', 'M8'];
   var SPLIT_MATERIALS = ['Mild Steel', 'Other'];
+  // Pan Phillips SEMS screws (DIN 7985 + DIN 127 B + DIN 125): M3 to M6, up to 60 mm long, two materials
+  var SEMS_RE = /pan\s*(head\s*)?(phillips\s*)?sems|phillips\s*pan\s*(head\s*)?(screw\s*)?with\s*(spring|plain|flat)|triple\s*combination\s*screw/i;
+  // Products whose sizes or materials are limited; the size list, length and material choice follow the item name
+  var LIMITS = {
+    split: { re: SPLIT_RE, dias: SPLIT_DIAS, mats: SPLIT_MATERIALS, def: 'Mild Steel', ph: 'M6 or M8', msg: 'Split rivet nuts are available in M6 and M8.' },
+    sems: { re: SEMS_RE, dias: ['M3', 'M4', 'M5', 'M6'], mats: ['Steel - Zinc Blue', 'SS 304'], def: '', ph: 'M3 to M6', msg: 'Pan Phillips SEMS screws are available in M3 to M6.',
+      maxLen: 60, lenPh: 'Length, up to 60 mm', lenMsg: 'Pan Phillips SEMS screws are available up to 60 mm long.' }
+  };
+  function limitKey(n) { return SPLIT_RE.test(n) ? 'split' : SEMS_RE.test(n) ? 'sems' : null; }
 
   // Wire threaded inserts get their own type, material, thread and length fields
   var WTI_RE = /wire\s*thread(ed)?\s*insert|helical\s*(thread\s*)?insert|screw\s*thread\s*insert|heli-?\s?coil|thread\s*coil|tang-?\s?(less|free)\s*(thread\s*|helical\s*)?insert|\bSTI\b/i;
@@ -834,21 +843,23 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
     }
     $('q-nfe-id').addEventListener('change', fillNfeOds);
     $('q-nfe-od').addEventListener('change', syncNfeT);
-    // Split rivet nuts are stocked in M6 and M8 only, so the size list shrinks to those two
+    // Limited products (split rivet nut, pan Phillips SEMS screw): the size list, length and materials shrink to what is stocked
     var splitOn = null;
     function syncSplit(n) {
-      var on = SPLIT_RE.test(n);
-      if (on === splitOn) return;
-      splitOn = on;
-      var dia = $('q-dia');
-      $('q-dia-list').innerHTML = options(on ? SPLIT_DIAS : DIAS);
-      dia.placeholder = on ? 'M6 or M8' : 'Dia, e.g. M8';
-      if (on && dia.value && SPLIT_DIAS.indexOf(dia.value.trim().toUpperCase()) < 0) dia.value = '';
-      // ...and they only come in mild steel, so that is filled in for the buyer
-      if (!on && wtiOn) return;   // the insert material list is already in place
-      var mat = $('q-material'), cur = mat.value, list = on ? SPLIT_MATERIALS : MATERIALS;
-      mat.innerHTML = '<option value="">Select material</option>' + (on ? options(list) : materialOptions(list));
-      mat.value = list.indexOf(cur) >= 0 ? cur : (on ? 'Mild Steel' : '');
+      var key = limitKey(n);
+      if (key === splitOn) return;
+      splitOn = key;
+      var lim = key ? LIMITS[key] : null;
+      var dia = $('q-dia'), len = $('q-len');
+      $('q-dia-list').innerHTML = options(lim ? lim.dias : DIAS);
+      dia.placeholder = lim ? lim.ph : 'Dia, e.g. M8';
+      if (lim && dia.value && lim.dias.indexOf(dia.value.trim().toUpperCase()) < 0) dia.value = '';
+      len.placeholder = lim && lim.lenPh ? lim.lenPh : 'Length (mm)';
+      if (lim && lim.maxLen && parseFloat(len.value) > lim.maxLen) len.value = '';
+      if (!lim && wtiOn) return;   // the insert material list is already in place
+      var mat = $('q-material'), cur = mat.value, list = lim ? lim.mats : MATERIALS;
+      mat.innerHTML = '<option value="">Select material</option>' + (lim ? options(list) : materialOptions(list));
+      mat.value = list.indexOf(cur) >= 0 ? cur : (lim ? lim.def : '');
       $('q-material-other').style.display = mat.value === 'Other' ? 'block' : 'none';
     }
     // Swaps in the insert type, insert materials and thread / length fields when the item is a wire threaded insert
@@ -938,9 +949,9 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
         $('q-nfe-od').value = nf.nfeSeries || ''; syncNfeT();
       });
     }
-    if (editing !== null && items[editing] && SPLIT_RE.test(items[editing].name)) {
+    if (editing !== null && items[editing] && limitKey(items[editing].name)) {
       var sp = items[editing];
-      $('q-material').value = sp.materialSel || 'Mild Steel';
+      $('q-material').value = sp.materialSel || LIMITS[limitKey(sp.name)].def;
       $('q-material-other').style.display = sp.materialSel === 'Other' ? 'block' : 'none';
       if (sp.materialSel === 'Other') $('q-material-other').value = sp.materialOther || '';
     }
@@ -960,7 +971,9 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
         else return itemError('q-name', 'Enter the item name, or choose its DIN or ISO number below.');
       }
       if (wti && !wtiType) return itemError('q-wti-type', 'Choose tanged or tangless.');
-      if (SPLIT_RE.test(name) && $('q-dia').value.trim() && SPLIT_DIAS.indexOf($('q-dia').value.trim().toUpperCase()) < 0) return itemError('q-dia', 'Split rivet nuts are available in M6 and M8.');
+      var lim = limitKey(name) ? LIMITS[limitKey(name)] : null;
+      if (lim && $('q-dia').value.trim() && lim.dias.indexOf($('q-dia').value.trim().toUpperCase()) < 0) return itemError('q-dia', lim.msg);
+      if (lim && lim.maxLen && $('q-len').value.trim() && !(parseFloat($('q-len').value) > 0 && parseFloat($('q-len').value) <= lim.maxLen)) return itemError('q-dia', lim.lenMsg);
       if (!(qty > 0) || Math.floor(qty) !== qty) return itemError('q-qty', 'Enter the quantity as a whole number of pieces.');
       if (editing === null && items.length >= MAX_ITEMS) { showAlert('q-item-error', 'You can add up to ' + MAX_ITEMS + ' items per request.'); return false; }
       var matSel = $('q-material').value, matOther = $('q-material-other').value.trim();

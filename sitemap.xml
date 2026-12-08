@@ -158,7 +158,7 @@
   </url>
   <url>
     <loc>https://exceltrading.in/categories/screws</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -485,11 +485,20 @@
   </url>
   <url>
     <loc>https://exceltrading.in/single-products/screws/hex-phillips-sems-screw</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
       <image:loc>https://exceltrading.in/assets/single-products/screws/hex-phillips-sems-screw.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://exceltrading.in/single-products/screws/pan-phillips-sems-screw</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://exceltrading.in/assets/single-products/screws/pan-phillips-sems-screw.png</image:loc>
     </image:image>
   </url>
   <url>
