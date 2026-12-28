@@ -88,6 +88,8 @@
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {} updateBadge(); }
   var lastRef = '';
   function track(name, params) { if (typeof gtag === 'function') gtag('event', name, params || {}); }
+  // A/B test tag (see ab.js): carried on every quote, even one sent from a page without the bar, so the sheet shows which version the buyer saw
+  function abTag() { try { var v = localStorage.getItem('excel_ab_quick_bar_2026_12'); return v ? ' [bar ' + v + ']' : ''; } catch (e) { return ''; } }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function $(id) { return document.getElementById(id); }
 
@@ -1097,7 +1099,7 @@ textarea.qf-input{height:auto;min-height:96px;padding:12px 14px;line-height:1.5;
             items: items.map(function (i) { return { name: itemLabel(i) + (i.size ? ' - Size: ' + i.size : ''), material: i.material, standard: i.standard, qty: i.qty }; }),
             name: v.name, company: v.company, phone: v.phone, email: v.email, city: v.city,
             pin: $('q-pin').value.trim(), gstin: $('q-gstin').value.trim(), notes: $('q-notes').value,
-            files: encoded, website: $('q-website').value, openedMs: Date.now() - openedAt, page: location.pathname
+            files: encoded, website: $('q-website').value, openedMs: Date.now() - openedAt, page: location.pathname + abTag()
           })
         });
       }).then(function (res) {
